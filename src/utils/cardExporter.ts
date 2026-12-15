@@ -87,8 +87,9 @@ export interface ExportCardParams {
 }
 
 /**
- * Renders the collectible trading card front + below-card DPSG/PokéVerse attribution strip
- * as a crisp high-resolution PNG and downloads it to the visitor's device.
+ * Renders the collectible trading card front with the integrated bottom-of-card
+ * [DPSG Logo] — Digital Arts / Workshop Team / DPSG MR · Card #001 — [PokéVerse Logo] band
+ * as a crisp high-resolution PNG and downloads it.
  */
 export async function downloadTradingCardPng(params: ExportCardParams): Promise<string> {
   const el = getElement(params.element);
@@ -108,9 +109,7 @@ export async function downloadTradingCardPng(params: ExportCardParams): Promise<
   const pad = 40;
   const cardW = canvasW - pad * 2; // 780
   const cardH = Math.round((cardW * 7) / 5); // 1092
-  const stripGap = 24;
-  const stripH = 112;
-  const canvasH = pad + cardH + stripGap + stripH + pad; // 1308
+  const canvasH = pad + cardH + pad; // 1172
 
   const canvas = document.createElement('canvas');
   canvas.width = canvasW;
@@ -135,7 +134,7 @@ export async function downloadTradingCardPng(params: ExportCardParams): Promise<
   ctx.restore();
 
   // Inner card face
-  const inset = 24;
+  const inset = 22;
   const innerX = cardX + inset;
   const innerY = cardY + inset;
   const innerW = cardW - inset * 2;
@@ -155,10 +154,10 @@ export async function downloadTradingCardPng(params: ExportCardParams): Promise<
   ctx.fillRect(innerX, innerY, innerW, 12);
 
   // Header: Nickname, Name, HP Badge
-  const contentPad = 36;
-  const headerY = innerY + 42;
+  const contentPad = 32;
+  const headerY = innerY + 34;
   const hpBadgeW = 148;
-  const hpBadgeH = 54;
+  const hpBadgeH = 52;
   const hpBadgeX = innerX + innerW - contentPad - hpBadgeW;
 
   ctx.fillStyle = 'rgba(255,255,255,0.92)';
@@ -186,18 +185,18 @@ export async function downloadTradingCardPng(params: ExportCardParams): Promise<
   ctx.textBaseline = 'top';
 
   ctx.fillStyle = '#475569';
-  ctx.font = '600 21px "Plus Jakarta Sans", sans-serif';
+  ctx.font = '600 20px "Plus Jakarta Sans", sans-serif';
   ctx.fillText(displayNickname, textX, headerY);
 
   ctx.fillStyle = '#020617';
-  ctx.font = '800 40px "Bricolage Grotesque", sans-serif';
-  ctx.fillText(displayName, textX, headerY + 28, textAreaW);
+  ctx.font = '800 38px "Bricolage Grotesque", sans-serif';
+  ctx.fillText(displayName, textX, headerY + 26, textAreaW);
 
-  // Artwork box (4:3)
+  // Artwork box (3:2)
   const artX = innerX + contentPad;
-  const artY = headerY + 96;
+  const artY = headerY + 88;
   const artW = innerW - contentPad * 2;
-  const artH = Math.round((artW * 3) / 4); // 495
+  const artH = Math.round((artW * 2) / 3); // 448
 
   ctx.save();
   drawRoundedRect(ctx, artX, artY, artW, artH, 20);
@@ -232,37 +231,37 @@ export async function downloadTradingCardPng(params: ExportCardParams): Promise<
     ctx.fillRect(artX, artY, artW, artH);
 
     ctx.beginPath();
-    ctx.arc(artX + artW / 2, artY + artH / 2 - 14, 92, 0, Math.PI * 2);
+    ctx.arc(artX + artW / 2, artY + artH / 2 - 14, 86, 0, Math.PI * 2);
     ctx.fillStyle = avatar?.bgHex ?? '#FFFFFF';
     ctx.fill();
     ctx.lineWidth = 6;
     ctx.strokeStyle = '#FFFFFF';
     ctx.stroke();
 
-    ctx.font = '104px "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif';
+    ctx.font = '96px "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillText(avatar?.emoji ?? el.emoji, artX + artW / 2, artY + artH / 2 - 10);
 
     ctx.fillStyle = 'rgba(255,255,255,0.9)';
-    drawRoundedRect(ctx, artX + artW / 2 - 90, artY + artH / 2 + 96, 180, 38, 10);
+    drawRoundedRect(ctx, artX + artW / 2 - 90, artY + artH / 2 + 88, 180, 36, 10);
     ctx.fill();
     ctx.fillStyle = '#0F172A';
-    ctx.font = '700 20px "Plus Jakarta Sans", sans-serif';
-    ctx.fillText(avatar?.name ?? el.name, artX + artW / 2, artY + artH / 2 + 115);
+    ctx.font = '700 19px "Plus Jakarta Sans", sans-serif';
+    ctx.fillText(avatar?.name ?? el.name, artX + artW / 2, artY + artH / 2 + 106);
   }
 
   // Bottom-left artwork source pill
   ctx.fillStyle = 'rgba(2, 6, 23, 0.78)';
   const tagText = `${el.name} · ${sourceLabel}`;
-  ctx.font = '600 18px "Plus Jakarta Sans", sans-serif';
-  const tagW = Math.min(artW - 32, ctx.measureText(tagText).width + 26);
-  drawRoundedRect(ctx, artX + 14, artY + artH - 46, tagW, 32, 8);
+  ctx.font = '600 17px "Plus Jakarta Sans", sans-serif';
+  const tagW = Math.min(artW - 32, ctx.measureText(tagText).width + 24);
+  drawRoundedRect(ctx, artX + 14, artY + artH - 44, tagW, 30, 8);
   ctx.fill();
   ctx.fillStyle = '#FFFFFF';
   ctx.textAlign = 'left';
   ctx.textBaseline = 'middle';
-  ctx.fillText(tagText, artX + 27, artY + artH - 30);
+  ctx.fillText(tagText, artX + 26, artY + artH - 29);
   ctx.restore();
 
   // Artwork border
@@ -274,28 +273,28 @@ export async function downloadTradingCardPng(params: ExportCardParams): Promise<
   ctx.restore();
 
   // Moves & Stats
-  const statsY = artY + artH + 28;
+  const statsY = artY + artH + 22;
   ctx.textAlign = 'left';
   ctx.textBaseline = 'middle';
   ctx.fillStyle = '#1E293B';
-  ctx.font = '600 23px "Plus Jakarta Sans", sans-serif';
-  ctx.fillText('⚔ Quick Attack', artX, statsY + 14);
+  ctx.font = '600 22px "Plus Jakarta Sans", sans-serif';
+  ctx.fillText('⚔ Quick Attack', artX, statsY + 12);
 
   ctx.textAlign = 'right';
-  ctx.font = '700 23px "JetBrains Mono", monospace';
+  ctx.font = '700 22px "JetBrains Mono", monospace';
   ctx.fillStyle = '#0F172A';
-  ctx.fillText(`${el.baseAtk} DMG`, artX + artW, statsY + 14);
+  ctx.fillText(`${el.baseAtk} DMG`, artX + artW, statsY + 12);
 
   ctx.strokeStyle = 'rgba(15, 23, 42, 0.12)';
   ctx.lineWidth = 2;
   ctx.beginPath();
-  ctx.moveTo(artX, statsY + 38);
-  ctx.lineTo(artX + artW, statsY + 38);
+  ctx.moveTo(artX, statsY + 34);
+  ctx.lineTo(artX + artW, statsY + 34);
   ctx.stroke();
 
   // Legendary Move Card
-  const moveBoxY = statsY + 54;
-  const moveBoxH = 126;
+  const moveBoxY = statsY + 48;
+  const moveBoxH = 118;
   ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
   drawRoundedRect(ctx, artX, moveBoxY, artW, moveBoxH, 16);
   ctx.fill();
@@ -305,66 +304,49 @@ export async function downloadTradingCardPng(params: ExportCardParams): Promise<
   ctx.textAlign = 'left';
   ctx.textBaseline = 'middle';
   ctx.fillStyle = '#020617';
-  ctx.font = '700 24px "Plus Jakarta Sans", sans-serif';
-  ctx.fillText(`${el.emoji} ${el.moveName}`, artX + 20, moveBoxY + 32);
+  ctx.font = '700 23px "Plus Jakarta Sans", sans-serif';
+  ctx.fillText(`${el.emoji} ${el.moveName}`, artX + 18, moveBoxY + 30);
 
   const dmgText = `${el.baseAtk + 18} DMG`;
-  ctx.font = '700 20px "JetBrains Mono", monospace';
+  ctx.font = '700 19px "JetBrains Mono", monospace';
   const dmgW = ctx.measureText(dmgText).width + 24;
   ctx.fillStyle = el.primaryHex;
-  drawRoundedRect(ctx, artX + artW - 20 - dmgW, moveBoxY + 15, dmgW, 34, 8);
+  drawRoundedRect(ctx, artX + artW - 18 - dmgW, moveBoxY + 13, dmgW, 34, 8);
   ctx.fill();
   ctx.fillStyle = el.textOnAccentHex;
   ctx.textAlign = 'center';
-  ctx.fillText(dmgText, artX + artW - 20 - dmgW / 2, moveBoxY + 32);
+  ctx.fillText(dmgText, artX + artW - 18 - dmgW / 2, moveBoxY + 30);
 
   ctx.textAlign = 'left';
   ctx.textBaseline = 'top';
   ctx.fillStyle = '#475569';
-  ctx.font = '500 19px "Plus Jakarta Sans", sans-serif';
-  wrapText(ctx, el.moveDescription, artX + 20, moveBoxY + 62, artW - 40, 26, 2);
+  ctx.font = '500 18px "Plus Jakarta Sans", sans-serif';
+  wrapText(ctx, el.moveDescription, artX + 18, moveBoxY + 58, artW - 36, 25, 2);
 
-  // Card inner footer
-  const footY = innerY + innerH - 72;
-  ctx.strokeStyle = 'rgba(15, 23, 42, 0.12)';
-  ctx.beginPath();
-  ctx.moveTo(artX, footY);
-  ctx.lineTo(artX + artW, footY);
-  ctx.stroke();
-
+  // Matchup line above bottom band
   const strongNames = el.strongAgainst.map((id) => getElement(id).name).join(', ');
+  const matchupY = moveBoxY + moveBoxH + 18;
   ctx.textBaseline = 'top';
   ctx.textAlign = 'left';
   ctx.fillStyle = '#334155';
   ctx.font = '600 18px "Plus Jakarta Sans", sans-serif';
-  ctx.fillText(`Strong: ${strongNames}`, artX, footY + 12);
+  ctx.fillText(`Strong: ${strongNames}`, artX, matchupY);
 
   ctx.textAlign = 'right';
   ctx.font = '700 18px "JetBrains Mono", monospace';
-  ctx.fillText(`DEF ${el.baseDef}`, artX + artW, footY + 12);
+  ctx.fillText(`DEF ${el.baseDef}`, artX + artW, matchupY);
 
-  ctx.textAlign = 'left';
-  ctx.fillStyle = '#475569';
-  ctx.font = 'italic 17px "Plus Jakarta Sans", sans-serif';
-  ctx.fillText(params.design.motto || 'Digital Arts / Workshop Team / DPSG MR', artX, footY + 40, artW - 110);
-
-  if (params.design.showSerialOnFront) {
-    ctx.textAlign = 'right';
-    ctx.fillStyle = '#0F172A';
-    ctx.font = '700 20px "JetBrains Mono", monospace';
-    ctx.fillText(`#${visitorNumber}`, artX + artW, footY + 39);
-  }
-  ctx.restore();
-
-  // Below-the-Card Attribution Strip:
-  // [DPSG Logo] — "Digital Arts / Workshop Team / DPSG MR" + Visitor Card #001 — [PokéVerse Logo]
-  const stripY = cardY + cardH + stripGap;
-  ctx.save();
-  drawRoundedRect(ctx, cardX, stripY, cardW, stripH, 22);
-  ctx.fillStyle = '#FFFFFF';
-  ctx.fill();
-  ctx.strokeStyle = '#E2E8F0';
+  // Integrated Bottom-of-Card Brand Strip (flush inside card frame):
+  // [DPSG Logo] — "Digital Arts / Workshop Team / DPSG MR" + Card #001 — [PokéVerse Logo]
+  const bandH = 92;
+  const bandY = innerY + innerH - bandH;
+  ctx.fillStyle = 'rgba(255, 255, 255, 0.96)';
+  ctx.fillRect(innerX, bandY, innerW, bandH);
+  ctx.strokeStyle = 'rgba(15, 23, 42, 0.14)';
   ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(innerX, bandY);
+  ctx.lineTo(innerX + innerW, bandY);
   ctx.stroke();
 
   try {
@@ -372,33 +354,42 @@ export async function downloadTradingCardPng(params: ExportCardParams): Promise<
       loadImage('/assets/aistudio/DPSGMR-Logo_97c04526.png'),
       loadImage('/assets/aistudio/PokeV_rse_Workshop_Logo_b70f585e.png'),
     ]);
-    const dpsgH = 74;
+    const dpsgH = 62;
     const dpsgW = (dpsgImg.width / dpsgImg.height) * dpsgH;
-    ctx.drawImage(dpsgImg, cardX + 24, stripY + (stripH - dpsgH) / 2, dpsgW, dpsgH);
+    ctx.drawImage(dpsgImg, innerX + 20, bandY + (bandH - dpsgH) / 2, dpsgW, dpsgH);
 
-    const pokeH = 62;
+    const pokeH = 52;
     const pokeW = (pokeImg.width / pokeImg.height) * pokeH;
-    ctx.drawImage(pokeImg, cardX + cardW - 24 - pokeW, stripY + (stripH - pokeH) / 2, pokeW, pokeH);
+    ctx.drawImage(pokeImg, innerX + innerW - 20 - pokeW, bandY + (bandH - pokeH) / 2, pokeW, pokeH);
   } catch {
     // Logos are optional fallback if unavailable
   }
 
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  ctx.fillStyle = '#0F172A';
-  ctx.font = '700 21px "Bricolage Grotesque", sans-serif';
-  ctx.fillText('Digital Arts / Workshop Team / DPSG MR', cardX + cardW / 2, stripY + stripH / 2 - 14);
+  ctx.fillStyle = '#020617';
+  ctx.font = '700 19px "Bricolage Grotesque", sans-serif';
+  ctx.fillText('Digital Arts / Workshop Team / DPSG MR', innerX + innerW / 2, bandY + bandH / 2 - 12);
 
   ctx.fillStyle = '#475569';
-  ctx.font = '700 20px "JetBrains Mono", monospace';
-  ctx.fillText(`Visitor Card #${visitorNumber}`, cardX + cardW / 2, stripY + stripH / 2 + 18);
+  ctx.font = '700 17px "JetBrains Mono", monospace';
+  const mottoLine =
+    params.design.motto && params.design.motto !== 'Digital Arts / Workshop Team / DPSG MR'
+      ? params.design.motto
+      : 'UDAAN 2026';
+  const bottomSub = params.design.showSerialOnFront
+    ? `Card #${visitorNumber} · ${mottoLine}`
+    : mottoLine;
+  ctx.fillText(bottomSub, innerX + innerW / 2, bandY + bandH / 2 + 15, innerW - 240);
+
   ctx.restore();
 
   // Trigger download
-  const safeName = displayName
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-|-$/g, '') || 'visitor';
+  const safeName =
+    displayName
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-|-$/g, '') || 'visitor';
   const fileName = `DPSG-PokeVerse-Card-${visitorNumber}-${safeName}.png`;
 
   const dataUrl = canvas.toDataURL('image/png');

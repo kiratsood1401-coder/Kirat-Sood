@@ -237,7 +237,7 @@ export const PrintStudioPage: React.FC<PrintStudioPageProps> = ({
         aria-label="Printable Sheet Preview"
         className="print-only-sheet mx-auto max-w-[820px] rounded-2xl border border-slate-200 bg-white p-8 shadow-sm"
       >
-        <div className="mb-5 flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-3 text-xs text-slate-600">
+        <div className="no-print mb-5 flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-3 text-xs text-slate-600">
           <div className="flex items-center gap-2.5">
             <img
               src="/assets/aistudio/DPSGMR-Logo_97c04526.png"

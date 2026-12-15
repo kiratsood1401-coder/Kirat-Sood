@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   ArrowLeft,
   ArrowRight,
@@ -43,6 +43,7 @@ import { DpsgFullBanner, PokeVerseLogo } from './BrandLogos';
 
 interface StudioPageProps {
   draft: StudioDraftState;
+  resetKey: number;
   onUpdateDraft: (updater: (prev: StudioDraftState) => StudioDraftState) => void;
   onResetDraft: () => void;
   cards: PokeVerseCard[];
@@ -87,6 +88,7 @@ const FRAME_SWATCHES = ['#EA580C', '#0284C7', '#16A34A', '#CA8A04', '#7C3AED', '
 
 export const StudioPage: React.FC<StudioPageProps> = ({
   draft,
+  resetKey,
   onUpdateDraft,
   onResetDraft,
   cards,
@@ -108,6 +110,15 @@ export const StudioPage: React.FC<StudioPageProps> = ({
   const [showBothSides, setShowBothSides] = useState(false);
   const [revealCounter, setRevealCounter] = useState(0);
   const [lastSavedCard, setLastSavedCard] = useState<PokeVerseCard | null>(null);
+
+  useEffect(() => {
+    if (resetKey > 0) {
+      setLastSavedCard(null);
+      setPendingCropUrl(null);
+      setCardFlipped(false);
+      setShowBothSides(false);
+    }
+  }, [resetKey]);
 
   const selectedElement = getElement(draft.element);
   const editingCard = draft.editingCardId

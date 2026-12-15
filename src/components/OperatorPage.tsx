@@ -4,7 +4,9 @@ import {
   CheckCircle2,
   Download,
   Eye,
+  EyeOff,
   FolderUp,
+  Lock,
   Pencil,
   Printer,
   RotateCcw,
@@ -40,6 +42,9 @@ interface OperatorPageProps {
   onNotify: (message: string, tone?: 'info' | 'success' | 'error') => void;
 }
 
+const OPERATOR_UNLOCK_KEY = 'dpsg_pokeverse_operator_unlocked_v1';
+const OPERATOR_ACCESS_PIN = 'udaan2026';
+
 export const OperatorPage: React.FC<OperatorPageProps> = ({
   cards,
   nextSerialIndex,
@@ -55,6 +60,17 @@ export const OperatorPage: React.FC<OperatorPageProps> = ({
   onNotify,
 }) => {
   const importInputRef = useRef<HTMLInputElement | null>(null);
+  const [isUnlocked, setIsUnlocked] = useState<boolean>(() => {
+    try {
+      return sessionStorage.getItem(OPERATOR_UNLOCK_KEY) === 'true';
+    } catch {
+      return false;
+    }
+  });
+  const [pinInput, setPinInput] = useState('');
+  const [showPin, setShowPin] = useState(false);
+  const [pinError, setPinError] = useState('');
+
   const [searchQuery, setSearchQuery] = useState('');
   const [elementFilter, setElementFilter] = useState<ElementId | 'all'>('all');
   const [printFilter, setPrintFilter] = useState<'all' | 'printed' | 'pending'>('all');
@@ -63,6 +79,35 @@ export const OperatorPage: React.FC<OperatorPageProps> = ({
   const [confirmDeleteCard, setConfirmDeleteCard] = useState<PokeVerseCard | null>(null);
   const [confirmResetModal, setConfirmResetModal] = useState<'counter' | 'clear-all' | null>(null);
   const [counterInput, setCounterInput] = useState(String(nextSerialIndex));
+
+  const handleUnlock = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (pinInput.trim() === OPERATOR_ACCESS_PIN) {
+      try {
+        sessionStorage.setItem(OPERATOR_UNLOCK_KEY, 'true');
+      } catch {
+        // Ignore storage restrictions
+      }
+      setIsUnlocked(true);
+      setPinInput('');
+      setPinError('');
+      onNotify('Operator Desk unlocked.', 'success');
+    } else {
+      setPinError('Incorrect Operator Access PIN. Please try again.');
+    }
+  };
+
+  const handleLock = () => {
+    try {
+      sessionStorage.removeItem(OPERATOR_UNLOCK_KEY);
+    } catch {
+      // Ignore
+    }
+    setIsUnlocked(false);
+    setPinInput('');
+    setPinError('');
+    onNotify('Operator Desk locked.', 'info');
+  };
 
   const elementStats = useMemo(() => {
     const counts: Record<ElementId, number> = {
@@ -175,6 +220,68 @@ export const OperatorPage: React.FC<OperatorPageProps> = ({
     }
   };
 
+  if (!isUnlocked) {
+    return (
+      <div className="mx-auto max-w-md py-10 pb-16">
+        <section className="rounded-2xl border border-slate-200 bg-white p-6 sm:p-8 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+          <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-slate-950 text-white dark:bg-white dark:text-slate-950">
+            <Lock className="h-6 w-6" aria-hidden="true" />
+          </div>
+          <h1 className="font-display mt-4 text-2xl font-bold text-slate-950 dark:text-white">
+            Operator Desk Access
+          </h1>
+          <p className="mt-1.5 text-sm text-slate-600 dark:text-slate-300">
+            Enter the workshop Operator Access PIN to manage saved cards, serial numbering, and studio settings.
+          </p>
+
+          <form onSubmit={handleUnlock} className="mt-6 space-y-4">
+            <div>
+              <label htmlFor="operator-pin-input" className="block text-xs font-semibold text-slate-700 dark:text-slate-300">
+                Operator Access PIN
+              </label>
+              <div className="relative mt-1.5">
+                <input
+                  id="operator-pin-input"
+                  type={showPin ? 'text' : 'password'}
+                  autoComplete="off"
+                  autoFocus
+                  value={pinInput}
+                  onChange={(e) => {
+                    setPinInput(e.target.value);
+                    if (pinError) setPinError('');
+                  }}
+                  placeholder="Enter access PIN"
+                  className="min-h-[44px] w-full rounded-xl border border-slate-300 bg-white pr-11 pl-4 text-sm text-slate-900 focus:border-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-900/15 dark:border-slate-700 dark:bg-slate-800 dark:text-white dark:placeholder:text-slate-500 dark:focus:border-white"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPin((s) => !s)}
+                  aria-label={showPin ? 'Hide PIN' : 'Show PIN'}
+                  className="absolute top-1/2 right-2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-700"
+                >
+                  {showPin ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                </button>
+              </div>
+              {pinError && (
+                <p role="alert" className="mt-2 text-xs font-semibold text-rose-600 dark:text-rose-400">
+                  {pinError}
+                </p>
+              )}
+            </div>
+
+            <button
+              type="submit"
+              className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl bg-slate-950 px-5 py-2.5 text-sm font-semibold text-white hover:bg-slate-800 dark:bg-white dark:text-slate-950 dark:hover:bg-slate-200"
+            >
+              <Lock className="h-4 w-4" aria-hidden="true" />
+              Unlock Operator Desk
+            </button>
+          </form>
+        </section>
+      </div>
+    );
+  }
+
   return (
     <div className="space-y-8 pb-16">
       {/* Operator Header & Honest Local Interface Notice */}
@@ -193,6 +300,14 @@ export const OperatorPage: React.FC<OperatorPageProps> = ({
           </div>
 
           <div className="flex flex-wrap gap-2">
+            <button
+              type="button"
+              onClick={handleLock}
+              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-800 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:hover:bg-slate-700 whitespace-nowrap"
+            >
+              <Lock className="h-3.5 w-3.5" aria-hidden="true" />
+              Lock Desk
+            </button>
             <button
               type="button"
               onClick={handleExportJson}
@@ -227,14 +342,14 @@ export const OperatorPage: React.FC<OperatorPageProps> = ({
           </div>
         </div>
 
-        {/* Security & Deployment Transparency Banner */}
+        {/* Local Workstation & PIN Transparency Banner */}
         <div className="mt-5 flex items-start gap-3 rounded-xl border border-amber-200 bg-amber-50/70 p-4 text-xs text-slate-800 dark:border-amber-800/70 dark:bg-amber-950/40 dark:text-amber-100">
           <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-amber-700 dark:text-amber-400" aria-hidden="true" />
           <div className="leading-relaxed">
-            <strong className="text-slate-950 dark:text-white">Local Workstation Mode (No Password Authentication):</strong>{' '}
-            This operator area manages records stored locally in this browser’s{' '}
+            <strong className="text-slate-950 dark:text-white">Workshop Kiosk PIN Lock & Local Storage:</strong>{' '}
+            This Operator Desk is gated by the local kiosk PIN and manages records stored in this browser’s{' '}
             <code className="font-mono-tabular rounded bg-amber-100 px-1 py-0.5 dark:bg-amber-900/60">localStorage</code>.
-            For multi-kiosk or public web deployment, place operator routes behind server-side authentication (such as OAuth or institutional SSO), enforce role-based access on backend APIs, and store card records in a protected database rather than browser storage.
+            For multi-kiosk or public web deployment, place operator routes behind server-side authentication and a protected backend database.
           </div>
         </div>
 

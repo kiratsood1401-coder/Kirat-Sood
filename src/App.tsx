@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { MotionConfig } from 'motion/react';
-import { CheckCircle2, AlertCircle, Info, Moon, Sun, X } from 'lucide-react';
+import { CheckCircle2, AlertCircle, Info, Moon, RotateCcw, Sun, X } from 'lucide-react';
 import type {
   AppPage,
   ArenaTransferPayload,
@@ -11,6 +11,7 @@ import {
   clearStudioDraft,
   createInitialDraft,
   formatSerialNumber,
+  formatVisitorNumber,
   loadArenaTransfer,
   loadCards,
   loadNextSerialIndex,
@@ -64,6 +65,7 @@ export default function App() {
   const [draft, setDraft] = useState<StudioDraftState>(
     () => loadStudioDraft() ?? createInitialDraft(loadOperatorSettings().defaultArtStyle)
   );
+  const [studioResetKey, setStudioResetKey] = useState(0);
   const [printCardId, setPrintCardId] = useState<string | null>(() => loadCards()[0]?.id ?? null);
   const [pendingTransfer, setPendingTransfer] = useState<ArenaTransferPayload | null>(() => {
     const existing = loadArenaTransfer();
@@ -231,6 +233,20 @@ export default function App() {
   const handleResetDraft = () => {
     clearStudioDraft();
     setDraft(createInitialDraft(settings.defaultArtStyle));
+    setStudioResetKey((k) => k + 1);
+  };
+
+  const handleEmergencyNextCard = () => {
+    clearStudioDraft();
+    clearArenaTransfer();
+    setPendingTransfer(null);
+    setDraft(createInitialDraft(settings.defaultArtStyle));
+    setStudioResetKey((k) => k + 1);
+    navigateTo('studio');
+    notify(
+      `Discarded current card progress. Ready for new Visitor Card #${formatVisitorNumber(nextSerialIndex)}!`,
+      'info'
+    );
   };
 
   const handleMarkPrinted = (cardId: string, printed: boolean) => {
@@ -455,6 +471,7 @@ export default function App() {
           {activePage === 'studio' && (
             <StudioPage
               draft={draft}
+              resetKey={studioResetKey}
               onUpdateDraft={setDraft}
               onResetDraft={handleResetDraft}
               cards={cards}
@@ -529,44 +546,65 @@ export default function App() {
           )}
         </main>
 
-        {/* Quiet Workshop Footer featuring DPSG & PokéVerse Logos */}
+        {/* Persistent Bottom Bar & Emergency Next Card Creator (every page) */}
         <footer className="no-print border-t border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900">
-          <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-4 py-6 sm:px-6">
-            <div className="flex flex-wrap items-center gap-3">
-              <img
-                src="/assets/aistudio/DPSGMR-Logo_97c04526.png"
-                alt="DPSG Meerut Road Logo"
-                className="h-9 w-auto shrink-0 object-contain"
-              />
-              <span className="font-display text-xs font-bold text-slate-900 dark:text-white">
-                Digital Arts / Workshop Team / DPSG MR
-              </span>
-              <PokeVerseLogo />
+          <div className="mx-auto max-w-6xl px-4 pt-5 pb-4 sm:px-6">
+            <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-rose-200 bg-rose-50/75 px-4 py-3 dark:border-rose-900/70 dark:bg-rose-950/35">
+              <div className="text-xs">
+                <p className="font-bold text-rose-950 dark:text-rose-200">
+                  Emergency Next Card Creator
+                </p>
+                <p className="text-rose-800 dark:text-rose-300/85">
+                  Immediately discard the current unfinished card and start a fresh entry (Card #{formatVisitorNumber(nextSerialIndex)}).
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={handleEmergencyNextCard}
+                className="inline-flex min-h-[40px] items-center gap-2 rounded-lg bg-rose-700 px-4 py-2 text-xs font-bold text-white shadow-xs transition-colors hover:bg-rose-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-700 whitespace-nowrap"
+              >
+                <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+                Emergency Next Card (#{formatVisitorNumber(nextSerialIndex)})
+              </button>
             </div>
-            <div className="flex flex-wrap items-center gap-4 text-xs text-slate-600 dark:text-slate-400">
-              <span>UDAAN 2026</span>
-              <span aria-hidden="true">·</span>
-              <button
-                type="button"
-                onClick={() => navigateTo('studio')}
-                className="hover:text-slate-950 dark:hover:text-white underline"
-              >
-                Card Studio
-              </button>
-              <button
-                type="button"
-                onClick={() => navigateTo('arena')}
-                className="hover:text-slate-950 dark:hover:text-white underline"
-              >
-                Battle Arena
-              </button>
-              <button
-                type="button"
-                onClick={() => navigateTo('operator')}
-                className="hover:text-slate-950 dark:hover:text-white underline"
-              >
-                Operator Console
-              </button>
+
+            <div className="flex flex-wrap items-center justify-between gap-4 border-t border-slate-100 pt-4 dark:border-slate-800">
+              <div className="flex flex-wrap items-center gap-3">
+                <img
+                  src="/assets/aistudio/DPSGMR-Logo_97c04526.png"
+                  alt="DPSG Meerut Road Logo"
+                  className="h-9 w-auto shrink-0 object-contain"
+                />
+                <span className="font-display text-xs font-bold text-slate-900 dark:text-white">
+                  Digital Arts / Workshop Team / DPSG MR
+                </span>
+                <PokeVerseLogo />
+              </div>
+              <div className="flex flex-wrap items-center gap-4 text-xs text-slate-600 dark:text-slate-400">
+                <span>UDAAN 2026</span>
+                <span aria-hidden="true">·</span>
+                <button
+                  type="button"
+                  onClick={() => navigateTo('studio')}
+                  className="hover:text-slate-950 dark:hover:text-white underline"
+                >
+                  Card Studio
+                </button>
+                <button
+                  type="button"
+                  onClick={() => navigateTo('arena')}
+                  className="hover:text-slate-950 dark:hover:text-white underline"
+                >
+                  Battle Arena
+                </button>
+                <button
+                  type="button"
+                  onClick={() => navigateTo('operator')}
+                  className="hover:text-slate-950 dark:hover:text-white underline"
+                >
+                  Operator Console
+                </button>
+              </div>
             </div>
           </div>
         </footer>
