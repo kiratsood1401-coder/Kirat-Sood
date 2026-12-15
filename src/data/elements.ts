@@ -1,0 +1,202 @@
+import type { ElementDefinition, ElementId } from '../types/pokeverse';
+
+export const ELEMENTS: ElementDefinition[] = [
+  {
+    id: 'fire',
+    name: 'Fire',
+    shortTag: 'Blaze',
+    emoji: '🔥',
+    description: 'Fierce warmth, spark-filled energy, and bold creative flair.',
+    primaryHex: '#EA580C',
+    secondaryHex: '#F97316',
+    surfaceHex: '#FFF7ED',
+    textOnAccentHex: '#FFFFFF',
+    cardGradient: 'linear-gradient(135deg, #FB923C 0%, #EA580C 55%, #9A3412 100%)',
+    badgeClasses: 'bg-orange-600 text-white border-orange-700',
+    moveName: 'Ember Burst',
+    moveDescription: 'Unleashes a roaring flare of workshop sparks.',
+    strongAgainst: ['nature', 'ice'],
+    weakAgainst: ['water', 'earth'],
+    baseHp: 115,
+    baseAtk: 24,
+    baseDef: 14,
+  },
+  {
+    id: 'water',
+    name: 'Water',
+    shortTag: 'Tide',
+    emoji: '💧',
+    description: 'Flowing adaptability, calm focus, and unstoppable momentum.',
+    primaryHex: '#0284C7',
+    secondaryHex: '#38BDF8',
+    surfaceHex: '#F0F9FF',
+    textOnAccentHex: '#FFFFFF',
+    cardGradient: 'linear-gradient(135deg, #38BDF8 0%, #0284C7 55%, #075985 100%)',
+    badgeClasses: 'bg-sky-600 text-white border-sky-700',
+    moveName: 'Tidal Surge',
+    moveDescription: 'Sweeps across the arena in a crisp cresting wave.',
+    strongAgainst: ['fire', 'earth'],
+    weakAgainst: ['nature', 'lightning'],
+    baseHp: 120,
+    baseAtk: 21,
+    baseDef: 17,
+  },
+  {
+    id: 'nature',
+    name: 'Nature',
+    shortTag: 'Verdant',
+    emoji: '🌿',
+    description: 'Living growth, grounded harmony, and vibrant organic craft.',
+    primaryHex: '#16A34A',
+    secondaryHex: '#4ADE80',
+    surfaceHex: '#F0FDF4',
+    textOnAccentHex: '#FFFFFF',
+    cardGradient: 'linear-gradient(135deg, #4ADE80 0%, #16A34A 55%, #166534 100%)',
+    badgeClasses: 'bg-emerald-600 text-white border-emerald-700',
+    moveName: 'Verdant Lash',
+    moveDescription: 'Summons woven vines with kinetic garden power.',
+    strongAgainst: ['water', 'earth'],
+    weakAgainst: ['fire', 'ice'],
+    baseHp: 125,
+    baseAtk: 20,
+    baseDef: 17,
+  },
+  {
+    id: 'lightning',
+    name: 'Lightning',
+    shortTag: 'Volt',
+    emoji: '⚡',
+    description: 'Quick reflexes, bright ideas, and electric studio energy.',
+    primaryHex: '#CA8A04',
+    secondaryHex: '#FACC15',
+    surfaceHex: '#FEFCE8',
+    textOnAccentHex: '#0F172A',
+    cardGradient: 'linear-gradient(135deg, #FDE047 0%, #EAB308 55%, #A16207 100%)',
+    badgeClasses: 'bg-amber-400 text-slate-950 border-amber-500',
+    moveName: 'Volt Strike',
+    moveDescription: 'Calls down a sharp golden arc at lightning speed.',
+    strongAgainst: ['water', 'shadow'],
+    weakAgainst: ['earth', 'cosmic'],
+    baseHp: 110,
+    baseAtk: 25,
+    baseDef: 13,
+  },
+  {
+    id: 'cosmic',
+    name: 'Cosmic',
+    shortTag: 'Astral',
+    emoji: '🌌',
+    description: 'Starlit imagination, dreamlike geometry, and boundless curiosity.',
+    primaryHex: '#7C3AED',
+    secondaryHex: '#A78BFA',
+    surfaceHex: '#F5F3FF',
+    textOnAccentHex: '#FFFFFF',
+    cardGradient: 'linear-gradient(135deg, #A78BFA 0%, #7C3AED 55%, #4C1D95 100%)',
+    badgeClasses: 'bg-violet-600 text-white border-violet-700',
+    moveName: 'Nebula Pulse',
+    moveDescription: 'Releases a shimmering ring of stardust shockwaves.',
+    strongAgainst: ['lightning', 'shadow'],
+    weakAgainst: ['ice', 'shadow'],
+    baseHp: 115,
+    baseAtk: 23,
+    baseDef: 15,
+  },
+  {
+    id: 'shadow',
+    name: 'Shadow',
+    shortTag: 'Umbra',
+    emoji: '🌑',
+    description: 'Mysterious inkwork, dramatic contrast, and clever timing.',
+    primaryHex: '#334155',
+    secondaryHex: '#64748B',
+    surfaceHex: '#F1F5F9',
+    textOnAccentHex: '#FFFFFF',
+    cardGradient: 'linear-gradient(135deg, #475569 0%, #1E293B 55%, #0F172A 100%)',
+    badgeClasses: 'bg-slate-800 text-white border-slate-900',
+    moveName: 'Umbral Veil',
+    moveDescription: 'Strikes silently through shifting midnight silhouettes.',
+    strongAgainst: ['ice', 'cosmic'],
+    weakAgainst: ['lightning', 'cosmic'],
+    baseHp: 115,
+    baseAtk: 23,
+    baseDef: 15,
+  },
+  {
+    id: 'ice',
+    name: 'Ice',
+    shortTag: 'Frost',
+    emoji: '❄️',
+    description: 'Crystalline clarity, cool composure, and razor-sharp detail.',
+    primaryHex: '#0891B2',
+    secondaryHex: '#22D3EE',
+    surfaceHex: '#ECFEFF',
+    textOnAccentHex: '#FFFFFF',
+    cardGradient: 'linear-gradient(135deg, #67E8F9 0%, #0891B2 55%, #155E75 100%)',
+    badgeClasses: 'bg-cyan-600 text-white border-cyan-700',
+    moveName: 'Glacier Shard',
+    moveDescription: 'Launches faceted prism crystals across the field.',
+    strongAgainst: ['nature', 'cosmic'],
+    weakAgainst: ['fire', 'shadow'],
+    baseHp: 120,
+    baseAtk: 21,
+    baseDef: 17,
+  },
+  {
+    id: 'earth',
+    name: 'Earth',
+    shortTag: 'Terra',
+    emoji: '🪨',
+    description: 'Sculptural strength, steady craft, and rock-solid resilience.',
+    primaryHex: '#92400E',
+    secondaryHex: '#D97706',
+    surfaceHex: '#FFFBEB',
+    textOnAccentHex: '#FFFFFF',
+    cardGradient: 'linear-gradient(135deg, #D97706 0%, #92400E 55%, #451A03 100%)',
+    badgeClasses: 'bg-amber-800 text-white border-amber-900',
+    moveName: 'Tectonic Slam',
+    moveDescription: 'Shakes the arena floor with sculpted stone force.',
+    strongAgainst: ['fire', 'lightning'],
+    weakAgainst: ['water', 'nature'],
+    baseHp: 130,
+    baseAtk: 20,
+    baseDef: 19,
+  },
+];
+
+export const ELEMENT_MAP: Record<ElementId, ElementDefinition> = ELEMENTS.reduce(
+  (acc, item) => {
+    acc[item.id] = item;
+    return acc;
+  },
+  {} as Record<ElementId, ElementDefinition>
+);
+
+export function getElement(id: ElementId): ElementDefinition {
+  return ELEMENT_MAP[id] ?? ELEMENTS[0];
+}
+
+export function getTypeMatchup(
+  attacker: ElementId,
+  defender: ElementId
+): { multiplier: number; label: 'super' | 'resisted' | 'neutral'; note: string } {
+  const atkEl = getElement(attacker);
+  if (atkEl.strongAgainst.includes(defender)) {
+    return {
+      multiplier: 1.35,
+      label: 'super',
+      note: `${atkEl.name} is Super Effective against ${getElement(defender).name} (1.35×)`,
+    };
+  }
+  if (atkEl.weakAgainst.includes(defender)) {
+    return {
+      multiplier: 0.75,
+      label: 'resisted',
+      note: `${getElement(defender).name} resists ${atkEl.name} (0.75×)`,
+    };
+  }
+  return {
+    multiplier: 1.0,
+    label: 'neutral',
+    note: 'Neutral elemental matchup (1.0×)',
+  };
+}
